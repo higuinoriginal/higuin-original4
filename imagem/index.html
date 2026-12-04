@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Higuin | Roupa com atitude</title>
+    <meta name="description" content="Higuin: streetwear com estampas autorais. Bermudas, camisetas, moletons e acessórios.">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        html { scroll-behavior: smooth; }
+        body { font-family: 'Inter', 'Helvetica Neue', Arial, sans-serif; }
+        .display { font-family: 'Anton', Impact, 'Arial Black', sans-serif; letter-spacing: .02em; }
+ 
+        /* Hero */
+        .hero-dots {
+            background-color: #121214;
+            background-image: radial-gradient(#3f3f46 1.5px, transparent 1.5px);
+            background-size: 32px 32px;
+        }
+        .hero-title {
+            background: linear-gradient(180deg, #ffffff 35%, #a1a1aa 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            line-height: 1.05;
+            padding: .12em .05em;
+        }
+ 
+        /* Efeito frente/costas */
+        .product-card-image img {
+            position: absolute; inset: 0; width: 100%; height: 100%;
+            object-fit: cover; transition: opacity .4s ease, transform .4s ease;
+        }
+        .product-card-image .image-back { opacity: 0; }
+        .product-card:hover .image-front { opacity: 0; }
+        .product-card:hover .image-back { opacity: 1; transform: scale(1.03); }
+        /* Produto sem foto das costas: mantém a da frente no hover */
+        .product-card.no-back:hover .image-front { opacity: 1; }
+ 
+        .size-btn.active { background: #fff; color: #000; border-color: #fff; }
+        .filter-btn.active { background: #fff; color: #000; }
+ 
+        #drawer { transform: translateX(100%); transition: transform .3s ease; }
+        #drawer.open { transform: translateX(0); }
+        #overlay { opacity: 0; pointer-events: none; transition: opacity .3s ease; }
+        #overlay.open { opacity: 1; pointer-events: auto; }
+    </style>
+</head>
+<body class="bg-black text-white">
+ 
+    <!-- HEADER -->
+    <header class="sticky top-0 z-40 bg-black/90 backdrop-blur border-b border-zinc-800">
+        <div class="flex items-center justify-between px-4 md:px-8 py-2">
+            <a href="#topo" class="flex items-center" aria-label="Higuin Originals">
+                <img src="data:image/jpeg;base64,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" alt="Higuin Originals" class="h-14 w-14 md:h-16 md:w-16 rounded-full"
+                     onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+                <span class="display text-3xl" style="display:none">HIGUIN</span>
+            </a>
+            <nav class="hidden md:flex gap-8 text-sm uppercase tracking-widest text-zinc-400">
+                <a href="#loja" class="hover:text-white">Loja</a>
+                <a href="#sobre" class="hover:text-white">Sobre</a>
+                <a href="#contato" class="hover:text-white">Contato</a>
+            </nav>
+            <button id="open-cart" class="relative border border-zinc-700 px-4 py-2 text-sm uppercase hover:bg-zinc-900">
+                Carrinho
+                <span id="cart-count" class="ml-1 inline-flex items-center justify-center bg-white text-black text-xs font-bold w-5 h-5 rounded-full">0</span>
+            </button>
+        </div>
+    </header>
+ 
+    <main id="topo">
+ 
+        <!-- HERO -->
+        <section class="hero-dots border-b border-zinc-800">
+            <div class="max-w-3xl mx-auto px-4 py-20 md:py-28 text-center flex flex-col items-center">
+ 
+                <span class="inline-flex items-center gap-3 border border-zinc-700 rounded-full px-5 py-2 text-sm md:text-base text-zinc-200 mb-10">
+                    <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+                    Peças MCD 100% Originais com Tag &amp; Nota
+                </span>
+ 
+                <h1 class="display hero-title uppercase text-6xl sm:text-8xl md:text-9xl mb-10">
+                    Coleção<br>Exclusiva<br>Limitada
+                </h1>
+ 
+                <p class="max-w-xl text-lg md:text-xl text-zinc-400 leading-relaxed mb-10">
+                    O melhor do streetwear original direto de
+                    <strong class="text-white">Aparecida de Goiânia – GO</strong>
+                    para o seu estilo. Aproveite
+                    <strong class="text-white underline underline-offset-4">10% OFF</strong>
+                    por tempo limitado.
+                </p>
+ 
+                <a href="#loja" class="inline-block bg-white text-black font-bold uppercase text-sm px-8 py-4 hover:bg-zinc-200">Ver coleção</a>
+            </div>
+        </section>
+ 
+        <!-- LOJA -->
+        <section id="loja" class="max-w-6xl mx-auto px-4 py-16">
+            <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-10">
+                <h2 class="display text-4xl md:text-5xl">COLEÇÃO</h2>
+                <div id="filters" class="flex flex-wrap gap-2 text-xs uppercase font-bold"></div>
+            </div>
+            <div id="grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8"></div>
+        </section>
+ 
+        <!-- SOBRE -->
+        <section id="sobre" class="border-t border-zinc-800 bg-zinc-950">
+            <div class="max-w-6xl mx-auto px-4 py-20 grid md:grid-cols-2 gap-10 items-center">
+                <h2 class="display text-4xl md:text-6xl">FEITA PRA<br>QUEM TEM ESTILO.</h2>
+                <p class="text-zinc-400 leading-relaxed">
+                    A Higuin nasceu da vontade de criar roupas com identidade própria: estampas autorais,
+                    modelagem confortável e acabamento de qualidade. Cada peça é pensada para o dia a dia
+                    e para quem gosta de se expressar pelo que veste.
+                </p>
+            </div>
+        </section>
+ 
+        <!-- CONTATO -->
+        <section id="contato" class="border-t border-zinc-800">
+            <div class="max-w-6xl mx-auto px-4 py-20 text-center">
+                <h2 class="display text-4xl md:text-5xl mb-4">FIQUE POR DENTRO</h2>
+                <p class="text-zinc-400 mb-8">Receba novidades e lançamentos da Higuin.</p>
+                <form id="news-form" class="flex flex-col sm:flex-row gap-3 max-w-md mx-auto">
+                    <input type="email" required placeholder="Seu melhor e-mail"
+                        class="flex-1 bg-zinc-900 border border-zinc-700 px-4 py-3 text-sm outline-none focus:border-white">
+                    <button class="bg-white text-black font-bold uppercase text-sm px-6 py-3 hover:bg-zinc-200">Quero receber</button>
+                </form>
+            </div>
+        </section>
+    </main>
+ 
+    <footer class="border-t border-zinc-800 py-8 text-center text-xs text-zinc-600 uppercase tracking-widest">
+        © <span id="year"></span> Higuin. Todos os direitos reservados.
+    </footer>
+ 
+    <!-- CARRINHO -->
+    <div id="overlay" class="fixed inset-0 z-40 bg-black/70"></div>
+    <aside id="drawer" class="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-zinc-950 border-l border-zinc-800 flex flex-col">
+        <div class="flex items-center justify-between px-5 py-4 border-b border-zinc-800">
+            <h3 class="display text-2xl">SEU CARRINHO</h3>
+            <button id="close-cart" class="text-2xl leading-none text-zinc-400 hover:text-white" aria-label="Fechar">&times;</button>
+        </div>
+        <div id="cart-items" class="flex-1 overflow-y-auto px-5 py-4 space-y-4"></div>
+        <div class="border-t border-zinc-800 px-5 py-4">
+            <div class="flex justify-between text-lg font-bold mb-4">
+                <span>Total</span><span id="cart-total">R$ 0,00</span>
+            </div>
+            <button id="checkout" class="w-full bg-white text-black font-bold uppercase text-sm py-4 hover:bg-zinc-200">Finalizar pedido</button>
+        </div>
+    </aside>
+ 
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-white text-black font-bold text-sm px-5 py-3 shadow-lg opacity-0 pointer-events-none transition-opacity duration-300"></div>
+ 
+    <script>
+        /* ====== CONFIGURAÇÕES (edite aqui) ====== */
+        // Número com DDI + DDD, só dígitos. Ex.: '5562999999999'. Se ficar vazio, o pedido é só exibido na tela.
+        const WHATSAPP_NUMBER = '5562991622344';
+        const IMG = 'higuin_novas_imagens/'; // pasta das imagens
+ 
+        /* ====== PRODUTOS (adicione/edite aqui) ====== */
+        const PRODUCTS = [
+            { id: 1, cat: 'Bermudas', name: 'Bermuda MCD Beetle Core', price: 280, sizes: [46], desc: 'Original MCD com tag e nota.', img: 'bermuda mcd beetle png.jpeg' },
+            { id: 2, cat: 'Bermudas', name: 'Bermuda MCD Claustrofobia', price: 330, sizes: [40, 42, 46, 48], desc: 'Original MCD com tag e nota.', img: 'bermuda mcd claustrofobia png.jpeg' },
+            { id: 3, cat: 'Bermudas', name: 'Bermuda MCD Monster Tag', price: 280, sizes: [46], desc: 'Original MCD com tag e nota.', img: 'bermuda mcd monster ´png.jpeg' },
+            { id: 4, cat: 'Bermudas', name: 'Bermuda MCD Galateia', price: 300, sizes: [38, 40, 42], desc: 'Original MCD com tag e nota.', img: 'bermuda mcd galateia.jpeg' },
+            { id: 5, cat: 'Bermudas', name: 'Bermuda MCD Água Lírios', price: 280, sizes: [42], desc: 'Original MCD com tag e nota.', img: 'bermuda mcd agua lirio.jpeg' },
+            { id: 6, cat: 'Bermudas', name: 'Bermuda MCD Girassol Azul', price: 280, sizes: [40], desc: 'Original MCD com tag e nota.', img: 'bermuda mcd girassol azul.jpeg', back: 'bermuda mcd girassol azul costas.jpeg' },
+            { id: 7, cat: 'Bermudas', name: 'Bermuda MCD Holofoil', price: 280, sizes: [40, 42], desc: 'Original MCD com tag e nota.', img: 'bermuda mcd holofoil png.jpeg' },
+            { id: 8, cat: 'Bermudas', name: 'Bermuda MCD Trashmoji', price: 280, sizes: [40], desc: 'Original MCD com tag e nota.', img: 'bermuda mcd trashmoji png.jpeg' },
+            { id: 9, cat: 'Bermudas', name: 'Bermuda MCD Magnólia Branca', price: 280, sizes: [48], desc: 'Original MCD com tag e nota.', img: 'bermuda mcd magnolia branca.jpeg' },
+            { id: 10, cat: 'Bermudas', name: 'Bermuda MCD Girassol Amarelo', price: 280, sizes: [42], desc: 'Original MCD com tag e nota.', img: 'bermuda mcd girassol amarelo png.jpeg' },
+            { id: 11, cat: 'Camisas', name: 'Camisa MCD Branca', price: 130, sizes: ['P', 'M', 'G', 'GG'], desc: 'Original MCD com tag e nota.', img: 'camisa mcd branca.jpeg' },
+            { id: 12, cat: 'Camisas', name: 'Camisa MCD Marrom', price: 130, sizes: ['P', 'M', 'G', 'GG'], desc: 'Original MCD com tag e nota.', img: 'mcd marron.jpeg' },
+            { id: 13, cat: 'Camisas', name: 'Camisa MCD Preta', price: 130, sizes: ['P', 'M', 'G', 'GG'], desc: 'Original MCD com tag e nota.', img: 'camisa mcd preta.jpeg' },
+            { id: 14, cat: 'Camisas', name: 'Camisa MCD Revolucion', price: 130, sizes: ['P', 'M', 'G', 'GG'], desc: 'Original MCD com tag e nota.', img: 'revolucion mcd.jpeg' },
+            { id: 15, cat: 'Camisas', name: 'Camisa Longa MCD Branca e Preta', price: 130, sizes: ['P', 'M', 'G', 'GG'], desc: 'Original MCD com tag e nota.', img: 'camisa longa mcd branca e preta.jpeg' },
+            { id: 16, cat: 'Camisas', name: 'Camisa Longa MCD', price: 130, sizes: ['P', 'M', 'G', 'GG'], desc: 'Original MCD com tag e nota.', img: 'camisa longa mcd.jpeg' },
+            { id: 17, cat: 'Camisas', name: 'Camisa MCD', price: 130, sizes: ['P', 'M', 'G', 'GG'], desc: 'Original MCD com tag e nota.', img: 'camisa mcd.jpeg' },
+            { id: 18, cat: 'Camisas', name: 'Camisa MCD 2', price: 130, sizes: ['P', 'M', 'G', 'GG'], desc: 'Original MCD com tag e nota.', img: 'camisa mcd png.jpeg' },
+            { id: 19, cat: 'Camisas', name: 'Camisa MCD Peixe', price: 130, sizes: ['P', 'M', 'G', 'GG'], desc: 'Original MCD com tag e nota.', img: 'mcd peixe.jpeg' },
+            { id: 20, cat: 'Moletons', name: 'Moletom MCD', price: 600, sizes: ['P', 'M', 'G', 'GG'], desc: 'Original MCD com tag e nota.', img: 'moleton mcd.jpeg' }
+        ];
+ 
+        const SIZES = ['P', 'M', 'G', 'GG'];
+        const money = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+ 
+        /* ====== ESTADO ====== */
+        let activeCat = 'Todos';
+        const selectedSize = {};
+        let cart = [];
+        try { cart = JSON.parse(localStorage.getItem('higuin_cart')) || []; } catch (e) { cart = []; }
+        const saveCart = () => { try { localStorage.setItem('higuin_cart', JSON.stringify(cart)); } catch (e) {} };
+ 
+        /* ====== UTILITÁRIOS ====== */
+        function placeholder(text) {
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="500"><rect width="100%" height="100%" fill="#18181b"/><text x="50%" y="50%" fill="#52525b" font-family="Arial" font-size="20" text-anchor="middle">${text}</text></svg>`;
+            return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+        }
+        function toast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.remove('opacity-0');
+            clearTimeout(t._t);
+            t._t = setTimeout(() => t.classList.add('opacity-0'), 2200);
+        }
+ 
+        /* ====== LOJA ====== */
+        function renderFilters() {
+            const cats = ['Todos', ...new Set(PRODUCTS.map(p => p.cat))];
+            if (cats.length <= 2) { document.getElementById('filters').innerHTML = ''; return; }
+            document.getElementById('filters').innerHTML = cats.map(c =>
+                `<button data-cat="${c}" class="filter-btn border border-zinc-700 px-4 py-2 hover:bg-zinc-900 ${c === activeCat ? 'active' : ''}">${c}</button>`
+            ).join('');
+        }
+ 
+        function renderGrid() {
+            const list = activeCat === 'Todos' ? PRODUCTS : PRODUCTS.filter(p => p.cat === activeCat);
+            document.getElementById('grid').innerHTML = list.map(p => {
+                const size = selectedSize[p.id] || p.sizes[0];
+                const onerr = `this.onerror=null;this.src=placeholder('${p.name}')`;
+                return `
+                <div class="product-card group flex flex-col${p.back ? '' : ' no-back'}" data-id="${p.id}">
+                    <div class="product-card-image relative w-full aspect-[4/5] bg-zinc-900 overflow-hidden rounded-sm mb-4 border border-zinc-800">
+                        <img src="${encodeURI(p.img)}" alt="${p.name}" class="image-front" loading="lazy" onerror="${onerr}">
+                        ${p.back ? `<img src="${encodeURI(p.back)}" alt="${p.name} - Costas" class="image-back" loading="lazy" onerror="this.closest('.product-card').classList.add('no-back');this.remove()">` : ''}
+                        ${p.novo ? '<div class="absolute top-3 left-3 z-10 bg-white text-black text-xs font-bold px-3 py-1 uppercase">Novo</div>' : ''}
+                    </div>
+                    <div class="flex justify-between items-start mb-1">
+                        <h3 class="text-lg font-medium">${p.name}</h3>
+                        <p class="text-lg font-bold whitespace-nowrap ml-3">${money(p.price)}</p>
+                    </div>
+                    <p class="text-sm text-zinc-500 mb-3">${p.desc}</p>
+                    <p class="text-xs text-zinc-500 uppercase tracking-widest mb-2">Tamanhos disponíveis</p>
+                    <div class="flex gap-2 mb-3">
+                        ${p.sizes.map(s => `<button data-size="${s}" class="size-btn w-10 h-10 border border-zinc-700 text-xs font-bold hover:border-white ${s === size ? 'active' : ''}">${s}</button>`).join('')}
+                    </div>
+                    <button data-add class="mt-auto w-full bg-white text-black font-bold py-3 uppercase text-sm hover:bg-zinc-200">Adicionar ao carrinho</button>
+                </div>`;
+            }).join('');
+        }
+ 
+        document.getElementById('filters').addEventListener('click', e => {
+            const b = e.target.closest('[data-cat]');
+            if (!b) return;
+            activeCat = b.dataset.cat;
+            renderFilters();
+            renderGrid();
+        });
+ 
+        document.getElementById('grid').addEventListener('click', e => {
+            const card = e.target.closest('.product-card');
+            if (!card) return;
+            const id = Number(card.dataset.id);
+            const sizeBtn = e.target.closest('[data-size]');
+            if (sizeBtn) {
+                selectedSize[id] = sizeBtn.dataset.size;
+                card.querySelectorAll('.size-btn').forEach(b => b.classList.toggle('active', b === sizeBtn));
+                return;
+            }
+            if (e.target.closest('[data-add]')) addToCart(id, selectedSize[id] || PRODUCTS.find(x => x.id === id).sizes[0]);
+        });
+ 
+        /* ====== CARRINHO ====== */
+        function addToCart(id, size) {
+            const p = PRODUCTS.find(x => x.id === id);
+            const found = cart.find(i => i.id === id && i.size === size);
+            if (found) found.qty++;
+            else cart.push({ id, size, qty: 1 });
+            saveCart();
+            renderCart();
+            toast(`${p.name} (${size}) adicionada`);
+        }
+ 
+        function renderCart() {
+            const box = document.getElementById('cart-items');
+            let total = 0, count = 0;
+            if (!cart.length) {
+                box.innerHTML = '<p class="text-zinc-500 text-sm text-center mt-10">Seu carrinho está vazio.</p>';
+            } else {
+                box.innerHTML = cart.map((i, idx) => {
+                    const p = PRODUCTS.find(x => x.id === i.id);
+                    total += p.price * i.qty;
+                    count += i.qty;
+                    return `
+                    <div class="flex gap-3 border border-zinc-800 p-3">
+                        <img src="${encodeURI(p.img)}" alt="" class="w-16 h-20 object-cover bg-zinc-900" onerror="this.onerror=null;this.src=placeholder('')">
+                        <div class="flex-1">
+                            <p class="font-medium text-sm">${p.name}</p>
+                            <p class="text-xs text-zinc-500 mb-2">Tamanho ${i.size} · ${money(p.price)}</p>
+                            <div class="flex items-center gap-2">
+                                <button data-dec="${idx}" class="w-7 h-7 border border-zinc-700 hover:border-white">−</button>
+                                <span class="w-6 text-center text-sm">${i.qty}</span>
+                                <button data-inc="${idx}" class="w-7 h-7 border border-zinc-700 hover:border-white">+</button>
+                                <button data-del="${idx}" class="ml-auto text-xs text-zinc-500 hover:text-white underline">Remover</button>
+                            </div>
+                        </div>
+                    </div>`;
+                }).join('');
+            }
+            document.getElementById('cart-count').textContent = count;
+            document.getElementById('cart-total').textContent = money(total);
+        }
+ 
+        document.getElementById('cart-items').addEventListener('click', e => {
+            const t = e.target;
+            if (t.dataset.inc !== undefined) cart[t.dataset.inc].qty++;
+            else if (t.dataset.dec !== undefined) { cart[t.dataset.dec].qty--; if (cart[t.dataset.dec].qty <= 0) cart.splice(t.dataset.dec, 1); }
+            else if (t.dataset.del !== undefined) cart.splice(t.dataset.del, 1);
+            else return;
+            saveCart();
+            renderCart();
+        });
+ 
+        const drawer = document.getElementById('drawer');
+        const overlay = document.getElementById('overlay');
+        const toggleCart = open => { drawer.classList.toggle('open', open); overlay.classList.toggle('open', open); };
+        document.getElementById('open-cart').addEventListener('click', () => toggleCart(true));
+        document.getElementById('close-cart').addEventListener('click', () => toggleCart(false));
+        overlay.addEventListener('click', () => toggleCart(false));
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') toggleCart(false); });
+ 
+        document.getElementById('checkout').addEventListener('click', () => {
+            if (!cart.length) return toast('Seu carrinho está vazio');
+            let total = 0;
+            const lines = cart.map(i => {
+                const p = PRODUCTS.find(x => x.id === i.id);
+                total += p.price * i.qty;
+                return `${i.qty}x ${p.name} (${i.size}) - ${money(p.price * i.qty)}`;
+            });
+            const msg = `Olá! Quero fazer um pedido na Higuin:\n\n${lines.join('\n')}\n\nTotal: ${money(total)}`;
+            if (WHATSAPP_NUMBER) {
+                window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank');
+            } else {
+                alert(msg + '\n\n(Configure WHATSAPP_NUMBER no código para enviar o pedido direto pelo WhatsApp.)');
+            }
+        });
+ 
+        document.getElementById('news-form').addEventListener('submit', e => {
+            e.preventDefault();
+            e.target.reset();
+            toast('Cadastro realizado!');
+        });
+ 
+        /* ====== INÍCIO ====== */
+        document.getElementById('year').textContent = new Date().getFullYear();
+        renderFilters();
+        renderGrid();
+        renderCart();
+    </script>
+</body>
+</html>
